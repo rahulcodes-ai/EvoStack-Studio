@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EvoStack Studio — Windows & Tech Evolution Maker</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --panel: #151922;
+    --panel-2: #1c2230;
+    --border: #2a3244;
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 380px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+  .header span { font-size: 11px; background: #1e293b; color: #60a5fa; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+
+  .controls {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type="text"], select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: #263045; color: var(--text); }
+  .btn-secondary:hover { background: #32405c; }
+  .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; padding: 4px 8px; }
+  .btn-danger:hover { background: rgba(239,68,68,0.3); }
+
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip button {
+    background: transparent;
+    color: var(--muted);
+    padding: 0 2px;
+    font-size: 13px;
+  }
+  .chip button:hover { color: var(--danger); }
+
+  .cat-box {
+    background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cat-head { display: flex; gap: 6px; align-items: center; }
+
+  .footer-actions {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .footer-actions button { flex: 1; padding: 11px; font-size: 13px; }
+
+  /* Preview Stage */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    background: radial-gradient(circle at center, #1a2030 0%, #0b0d12 100%);
+  }
+  .hint {
+    position: absolute;
+    top: 14px;
+    background: rgba(21,25,34,0.85);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  canvas {
+    max-height: calc(100vh - 80px);
+    max-width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    cursor: grab;
+    background: #fff;
+  }
+  canvas:active { cursor: grabbing; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; width: 460px; max-width: 92vw; max-height: 80vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .icon-pick {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 4px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .icon-pick:hover { border-color: var(--accent); background: #232b3e; }
+  .icon-pick img { width: 36px; height: 36px; border-radius: 8px; }
+  .icon-pick span { font-size: 11px; color: var(--text); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="header">
+    <h1>EvoStack Studio</h1>
+    <span>1080×1920 HD</span>
+  </div>
+
+  <div class="controls">
+    <!-- Preset & Theme -->
+    <div class="section">
+      <div class="section-title">1. Template & Background</div>
+      <div>
+        <label>Tech Preset</label>
+        <select id="presetSelect">
+          <option value="windows">2010 vs 2026 — Windows / PC Essentials</option>
+          <option value="coding">2015 vs 2026 — Coding Stack</option>
+          <option value="opensource">Paid vs Free — Open-Source Stack</option>
+        </select>
+      </div>
+      <div class="row">
+        <div>
+          <label>Background Style</label>
+          <select id="bgStyle">
+            <option value="light">Classic Silhouette (Light)</option>
+            <option value="dark">Dark Cyber Glow</option>
+          </select>
+        </div>
+        <div>
+          <label>Custom Silhouette</label>
+          <button class="btn-secondary" style="width:100%; height:34px;" onclick="document.getElementById('bgUpload').click()">Upload Image</button>
+          <input type="file" id="bgUpload" accept="image/*" hidden />
+        </div>
+      </div>
+      <button id="clearBgBtn" class="btn-danger" style="display:none;" onclick="clearCustomBg()">Remove Custom Background</button>
+    </div>
+
+    <!-- Years & Handle -->
+    <div class="section">
+      <div class="section-title">2. Labels & Watermark</div>
+      <div class="row">
+        <div>
+          <label>Left Title</label>
+          <input type="text" id="leftYear" value="2010" />
+        </div>
+        <div>
+          <label>Right Title</label>
+          <input type="text" id="rightYear" value="2026" />
+        </div>
+      </div>
+      <div>
+        <label>Bottom Handle (optional)</label>
+        <input type="text" id="handleText" placeholder="@your_tech_handle" value="@tech_stack" />
+      </div>
+    </div>
+
+    <!-- Left Stack -->
+    <div class="section">
+      <div class="section-title">
+        <span>3. Left Stack ("Then")</span>
+        <button class="btn-secondary" onclick="openIconModal('left')">+ Add Icon</button>
+      </div>
+      <div id="leftIconsList" class="chip-list"></div>
+    </div>
+
+    <!-- Right Categories -->
+    <div class="section">
+      <div class="section-title">
+        <span>4. Right Categories ("Now")</span>
+        <button class="btn-secondary" onclick="addCategory()">+ Category</button>
+      </div>
+      <div id="rightCatsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn-secondary" onclick="resetPositions()">Reset Layout</button>
+    <button class="btn-primary" onclick="downloadPNG()">Download HD PNG</button>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="hint">Tip: Drag "2010", "2026", ya icon grids ko directly canvas par move karein</div>
+  <canvas id="canvas" width="1080" height="1920"></canvas>
+</main>
+
+<!-- Icon Picker Modal -->
+<div class="modal-backdrop" id="iconModal">
+  <div class="modal">
+    <div class="modal-header">
+      <strong style="font-size:14px;">Select or Upload Icon</strong>
+      <button class="btn-secondary" onclick="closeIconModal()">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <input type="text" id="customIconName" placeholder="Custom App Name (e.g. Winamp)" />
+        <button class="btn-primary" onclick="document.getElementById('customIconFile').click()">Upload PNG</button>
+        <input type="file" id="customIconFile" accept="image/*" hidden />
+      </div>
+      <div style="font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:700;">Built-in Crisp Icons</div>
+      <div class="icon-grid" id="modalIconGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- Built-in Crisp SVG Icon Library ---
+function makeSvg(bg, content, textColor = "#fff") {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="22" fill="${bg}"/>
+    ${content}
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+const ICONS = {
+  // 2010 Windows / PC Classics
+  win7: { name: "Windows 7", src: makeSvg("#0b5394", `<rect x="18" y="18" width="29" height="29" rx="3" fill="#f25022"/><rect x="53" y="18" width="29" height="29" rx="3" fill="#7fba00"/><rect x="18" y="53" width="29" height="29" rx="3" fill="#00a4ef"/><rect x="53" y="53" width="29" height="29" rx="3" fill="#ffb900"/>`) },
+  winrar: { name: "WinRAR", src: makeSvg("#1e1b4b", `<rect x="20" y="18" width="60" height="18" rx="4" fill="#9333ea"/><rect x="20" y="41" width="60" height="18" rx="4" fill="#2563eb"/><rect x="20" y="64" width="60" height="18" rx="4" fill="#16a34a"/><rect x="44" y="14" width="12" height="72" fill="#facc15"/>`) },
+  vlc: { name: "VLC Player", src: makeSvg("#18181b", `<polygon points="50,15 78,82 22,82" fill="#f97316"/><polygon points="41,38 59,38 64,52 36,52" fill="#fff"/><polygon points="32,64 68,64 73,76 27,76" fill="#fff"/><rect x="16" y="78" width="68" height="8" rx="4" fill="#ea580c"/>`) },
+  utorrent: { name: "uTorrent", src: makeSvg("#16a34a", `<circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="7"/><text x="50" y="66" text-anchor="middle" fill="#fff" font-size="48" font-family="Arial" font-weight="bold">µ</text>`) },
+  nero: { name: "Nero", src: makeSvg("#dc2626", `<circle cx="50" cy="50" r="30" fill="#e5e7eb"/><circle cx="50" cy="50" r="10" fill="#dc2626"/><path d="M50 14 C62 28 70 36 56 50 C42 36 42 26 50 14Z" fill="#facc15"/>`) },
+  paint: { name: "MS Paint", src: makeSvg("#2563eb", `<ellipse cx="50" cy="54" rx="32" ry="26" fill="#fef08a"/><circle cx="34" cy="48" r="6" fill="#ef4444"/><circle cx="48" cy="39" r="6" fill="#22c55e"/><circle cx="64" cy="46" r="6" fill="#3b82f6"/><circle cx="62" cy="63" r="6" fill="#a855f7"/>`) },
+  notepadpp: { name: "Notepad++", src: makeSvg("#65a30d", `<rect x="20" y="18" width="60" height="64" rx="8" fill="#fefce8"/><line x1="30" y1="36" x2="70" y2="36" stroke="#4d7c0f" stroke-width="5"/><line x1="30" y1="52" x2="62" y2="52" stroke="#4d7c0f" stroke-width="5"/><line x1="30" y1="68" x2="54" y2="68" stroke="#4d7c0f" stroke-width="5"/>`) },
+  stackoverflow: { name: "StackOverflow", src: makeSvg("#f48024", `<rect x="24" y="66" width="52" height="10" fill="#fff"/><rect x="24" y="50" width="8" height="26" fill="#fff"/><rect x="68" y="50" width="8" height="26" fill="#fff"/><rect x="36" y="52" width="28" height="7" fill="#fff"/><rect x="38" y="38" width="28" height="7" transform="rotate(10 50 40)" fill="#fff"/><rect x="43" y="24" width="28" height="7" transform="rotate(24 55 26)" fill="#fff"/>`) },
+  xampp: { name: "XAMPP", src: makeSvg("#fb7a24", `<text x="50" y="64" text-anchor="middle" fill="#fff" font-size="38" font-family="Arial" font-weight="900">X</text><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="5"/>`) },
+  jquery: { name: "jQuery", src: makeSvg("#0769ad", `<text x="50" y="62" text-anchor="middle" fill="#fff" font-size="34" font-family="Arial" font-weight="bold">jQ</text>`) },
+  photoshop: { name: "Photoshop", src: makeSvg("#001e36", `<text x="50" y="66" text-anchor="middle" fill="#31a8ff" font-size="44" font-family="Arial" font-weight="bold">Ps</text>`) },
+
+  // 2026 Modern PC / Dev / AI
+  win11: { name: "Windows 11", src: makeSvg("#0f172a", `<rect x="20" y="20" width="27" height="27" rx="3" fill="#38bdf8"/><rect x="53" y="20" width="27" height="27" rx="3" fill="#38bdf8"/><rect x="20" y="53" width="27" height="27" rx="3" fill="#0284c7"/><rect x="53" y="53" width="27" height="27" rx="3" fill="#0284c7"/>`) },
+  linux: { name: "Linux", src: makeSvg("#18181b", `<circle cx="50" cy="36" r="16" fill="#fff"/><ellipse cx="50" cy="64" rx="22" ry="20" fill="#fff"/><circle cx="44" cy="33" r="3" fill="#000"/><circle cx="56" cy="33" r="3" fill="#000"/><polygon points="44,40 56,40 50,48" fill="#f59e0b"/>`) },
+  terminal: { name: "Terminal", src: makeSvg("#111827", `<polyline points="24,34 44,50 24,66" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="50" y1="66" x2="76" y2="66" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`) },
+  powertoys: { name: "PowerToys", src: makeSvg("#1e293b", `<rect x="18" y="24" width="64" height="52" rx="8" fill="#3b82f6"/><rect x="24" y="34" width="24" height="34" rx="4" fill="#facc15"/><rect x="52" y="34" width="24" height="15" rx="4" fill="#ef4444"/><rect x="52" y="53" width="24" height="15" rx="4" fill="#22c55e"/>`) },
+  claude: { name: "Claude", src: makeSvg("#d97757", `<g stroke="#fff" stroke-width="6" stroke-linecap="round"><line x1="50" y1="18" x2="50" y2="82"/><line x1="18" y1="50" x2="82" y2="50"/><line x1="27" y1="27" x2="73" y2="73"/><line x1="73" y1="27" x2="27" y2="73"/></g>`) },
+  chatgpt: { name: "ChatGPT", src: makeSvg("#10a37f", `<circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="7"/><circle cx="50" cy="50" r="9" fill="#fff"/>`) },
+  ollama: { name: "Ollama", src: makeSvg("#0f172a", `<circle cx="50" cy="54" r="24" fill="#fff"/><rect x="34" y="20" width="9" height="22" rx="4" fill="#fff"/><rect x="57" y="20" width="9" height="22" rx="4" fill="#fff"/><circle cx="42" cy="52" r="4" fill="#0f172a"/><circle cx="58" cy="52" r="4" fill="#0f172a"/>`) },
+  perplexity: { name: "Perplexity", src: makeSvg("#111827", `<rect x="28" y="28" width="44" height="44" fill="none" stroke="#22d3ee" stroke-width="6"/><line x1="50" y1="16" x2="50" y2="84" stroke="#22d3ee" stroke-width="6"/><line x1="16" y1="50" x2="84" y2="50" stroke="#22d3ee" stroke-width="6"/>`) },
+  notion: { name: "Notion", src: makeSvg("#ffffff", `<rect x="14" y="14" width="72" height="72" rx="10" fill="none" stroke="#111" stroke-width="6"/><text x="50" y="67" text-anchor="middle" fill="#111" font-size="46" font-family="Georgia" font-weight="bold">N</text>`) },
+  obsidian: { name: "Obsidian", src: makeSvg("#1e1b4b", `<polygon points="50,14 78,42 66,84 30,74 24,38" fill="#8b5cf6"/><polygon points="50,14 78,42 50,56" fill="#c4b5fd"/>`) },
+  discord: { name: "Discord", src: makeSvg("#5865f2", `<rect x="20" y="28" width="60" height="44" rx="16" fill="#fff"/><circle cx="38" cy="50" r="6" fill="#5865f2"/><circle cx="62" cy="50" r="6" fill="#5865f2"/>`) },
+  telegram: { name: "Telegram", src: makeSvg("#229ed9", `<polygon points="20,50 78,24 64,78 46,60" fill="#fff"/>`) },
+  vscode: { name: "VS Code", src: makeSvg("#007acc", `<polygon points="22,36 74,18 74,82 22,64 46,50" fill="#fff"/>`) },
+  cursor: { name: "Cursor", src: makeSvg("#111827", `<polygon points="26,20 78,50 54,56 44,80" fill="#fff"/>`) },
+  docker: { name: "Docker", src: makeSvg("#0db7ed", `<rect x="22" y="52" width="56" height="22" rx="10" fill="#fff"/><rect x="28" y="36" width="12" height="12" fill="#fff"/><rect x="44" y="36" width="12" height="12" fill="#fff"/><rect x="60" y="36" width="12" height="12" fill="#fff"/><rect x="44" y="20" width="12" height="12" fill="#fff"/>`) },
+  tailscale: { name: "Tailscale", src: makeSvg("#18181b", `<circle cx="30" cy="30" r="7" fill="#52525b"/><circle cx="50" cy="30" r="7" fill="#52525b"/><circle cx="70" cy="30" r="7" fill="#52525b"/><circle cx="30" cy="50" r="7" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#fff"/><circle cx="70" cy="50" r="7" fill="#fff"/><circle cx="30" cy="70" r="7" fill="#52525b"/><circle cx="50" cy="70" r="7" fill="#fff"/><circle cx="70" cy="70" r="7" fill="#52525b"/>`) },
+  github: { name: "GitHub", src: makeSvg("#181717", `<circle cx="50" cy="48" r="28" fill="#fff"/><circle cx="40" cy="46" r="5" fill="#181717"/><circle cx="60" cy="46" r="5" fill="#181717"/>`) },
+  vercel: { name: "Vercel", src: makeSvg("#000000", `<polygon points="50,22 80,76 20,76" fill="#fff"/>`) },
+  n8n: { name: "n8n", src: makeSvg("#ea4b71", `<circle cx="28" cy="50" r="10" fill="#fff"/><circle cx="72" cy="34" r="10" fill="#fff"/><circle cx="72" cy="66" r="10" fill="#fff"/><line x1="38" y1="50" x2="62" y2="34" stroke="#fff" stroke-width="6"/><line x1="38" y1="50" x2="62" y2="66" stroke="#fff" stroke-width="6"/>`) },
+  photopea: { name: "Photopea", src: makeSvg("#18a497", `<text x="50" y="65" text-anchor="middle" fill="#fff" font-size="42" font-family="Arial" font-weight="bold">Pea</text>`) }
+};
+
+// --- Presets ---
+const PRESETS = {
+  windows: {
+    leftYear: "2010",
+    rightYear: "2026",
+    leftIcons: ["win7", "winrar", "vlc", "utorrent", "nero", "paint"],
+    rightCats: [
+      { title: "OS & Core", icons: ["win11", "linux", "terminal", "powertoys"] },
+      { title: "AI & Local", icons: ["claude", "chatgpt", "ollama", "perplexity"] },
+      { title: "Notes & Chat", icons: ["notion", "obsidian", "discord", "telegram"] },
+      { title: "Dev & Network", icons: ["vscode", "cursor", "docker", "tailscale"] }
+    ]
+  },
+  coding: {
+    leftYear: "2015",
+    rightYear: "2026",
+    leftIcons: ["notepadpp", "xampp", "jquery", "stackoverflow"],
+    rightCats: [
+      { title: "AI Coding", icons: ["cursor", "claude", "chatgpt", "vscode"] },
+      { title: "Build & Ship", icons: ["github", "vercel", "docker", "linux"] },
+      { title: "Automation", icons: ["n8n", "ollama", "terminal", "tailscale"] }
+    ]
+  },
+  opensource: {
+    leftYear: "PAID",
+    rightYear: "FREE OS",
+    leftIcons: ["photoshop", "notion", "chatgpt", "win7"],
+    rightCats: [
+      { title: "Design & Notes", icons: ["photopea", "obsidian", "vlc", "linux"] },
+      { title: "AI & Auto", icons: ["ollama", "n8n", "docker", "tailscale"] }
+    ]
+  }
+};
+
+// --- App State ---
+let state = {
+  bgStyle: "light",
+  customBg: null,
+  leftYear: "2010",
+  rightYear: "2026",
+  handle: "@tech_stack",
+  leftIcons: [],
+  rightCats: [],
+  pos: {
+    leftYear: { x: 155, y: 740 },
+    rightYear: { x: 740, y: 185 },
+    leftStack: { x: 155, y: 1020 },
+    rightStack: { x: 745, y: 540 }
+  }
+};
+
+const imgCache = {};
+let customBgImg = null;
+let modalTarget = null; // 'left' or category index
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function getImage(keyOrObj) {
+  const src = typeof keyOrObj === "string" ? ICONS[keyOrObj]?.src : keyOrObj.src;
+  if (!src) return null;
+  if (!imgCache[src]) {
+    const img = new Image();
+    img.onload = () => render();
+    img.src = src;
+    imgCache[src] = img;
+  }
+  return imgCache[src];
+}
+
+function getIconInfo(item) {
+  if (typeof item === "string") return { name: ICONS[item]?.name || item, src: ICONS[item]?.src };
+  return item;
+}
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  state.leftYear = p.leftYear;
+  state.rightYear = p.rightYear;
+  state.leftIcons = [...p.leftIcons];
+  state.rightCats = p.rightCats.map(c => ({ title: c.title, icons: [...c.icons] }));
+  document.getElementById("leftYear").value = state.leftYear;
+  document.getElementById("rightYear").value = state.rightYear;
+  syncUI();
+  render();
+}
+
+function resetPositions() {
+  state.pos = {
+    leftYear: { x: 155, y: 740 },
+    rightYear: { x: 740, y: 185 },
+    leftStack: { x: 155, y: 1020 },
+    rightStack: { x: 745, y: 540 }
+  };
+  render();
+}
+
+// --- Built-in Silhouette Vector Art ---
+function drawSilhouettes() {
+  const isDark = state.bgStyle === "dark";
+  ctx.fillStyle = isDark ? "#0b0e14" : "#f8fafc";
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  if (customBgImg && customBgImg.complete) {
+    // Cover fit
+    const scale = Math.max(1080 / customBgImg.width, 1920 / customBgImg.height);
+    const w = customBgImg.width * scale;
+    const h = customBgImg.height * scale;
+    ctx.drawImage(customBgImg, (1080 - w) / 2, (1920 - h) / 2, w, h);
+    return;
+  }
+
+  // Subtle ambient glow
+  if (isDark) {
+    const g = ctx.createRadialGradient(740, 1100, 60, 740, 1100, 620);
+    g.addColorStop(0, "rgba(59,130,246,0.28)");
+    g.addColorStop(1, "rgba(11,14,20,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1080, 1920);
+  }
+
+  const silColor = isDark ? "#171c28" : "#0f1115";
+  const silStroke = isDark ? "#2d3748" : "transparent";
+
+  // Left smaller silhouette (child / beginner looking up)
+  ctx.save();
+  ctx.fillStyle = silColor;
+  ctx.strokeStyle = silStroke;
+  ctx.lineWidth = 3;
+  // Head
+  ctx.beginPath();
+  ctx.arc(165, 865, 62, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // Body/cloak
+  ctx.beginPath();
+  ctx.moveTo(115, 935);
+  ctx.quadraticCurveTo(165, 915, 215, 945);
+  ctx.lineTo(235, 1740);
+  ctx.quadraticCurveTo(165, 1765, 95, 1740);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // Right tall silhouette (adult / master)
+  ctx.save();
+  ctx.fillStyle = silColor;
+  ctx.strokeStyle = silStroke;
+  ctx.lineWidth = 3;
+  // Head
+  ctx.beginPath();
+  ctx.arc(690, 325, 92, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // Flowing robe / cape
+  ctx.beginPath();
+  ctx.moveTo(570, 440);
+  ctx.quadraticCurveTo(720, 395, 885, 465);
+  ctx.quadraticCurveTo(1010, 880, 1020, 1755);
+  ctx.lineTo(410, 1755);
+  ctx.quadraticCurveTo(490, 1280, 520, 620);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // Subtle accent blade / light line (like reference)
+  const grad = ctx.createLinearGradient(830, 1050, 620, 1620);
+  grad.addColorStop(0, isDark ? "rgba(56,189,248,0.85)" : "rgba(239,68,68,0.85)");
+  grad.addColorStop(1, isDark ? "rgba(56,189,248,0.2)" : "rgba(239,68,68,0.2)");
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 14;
+  ctx.lineCap = "round";
+  ctx.shadowColor = isDark ? "#38bdf8" : "#ef4444";
+  ctx.shadowBlur = 28;
+  ctx.beginPath();
+  ctx.moveTo(820, 1080);
+  ctx.lineTo(635, 1600);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// --- Hitboxes for Dragging ---
+let hitboxes = {};
+
+function render() {
+  drawSilhouettes();
+  const isDark = state.bgStyle === "dark";
+  const yearColor = isDark ? "#f8fafc" : "#0f172a";
+
+  // 1. Left Year
+  ctx.save();
+  ctx.font = "italic 900 84px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = yearColor;
+  if (customBgImg) { ctx.shadowColor = "rgba(255,255,255,0.6)"; ctx.shadowBlur = 12; }
+  ctx.fillText(state.leftYear, state.pos.leftYear.x, state.pos.leftYear.y);
+  hitboxes.leftYear = { x: state.pos.leftYear.x - 120, y: state.pos.leftYear.y - 75, w: 240, h: 95 };
+  ctx.restore();
+
+  // 2. Right Year
+  ctx.save();
+  ctx.font = "italic 900 96px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = yearColor;
+  if (customBgImg) { ctx.shadowColor = "rgba(255,255,255,0.6)"; ctx.shadowBlur = 12; }
+  ctx.fillText(state.rightYear, state.pos.rightYear.x, state.pos.rightYear.y);
+  hitboxes.rightYear = { x: state.pos.rightYear.x - 140, y: state.pos.rightYear.y - 85, w: 280, h: 105 };
+  ctx.restore();
+
+  // 3. Left Stack (Vertical column of icons)
+  const lSize = 86;
+  const lGap = 116;
+  const lx = state.pos.leftStack.x;
+  const ly = state.pos.leftStack.y;
+  state.leftIcons.forEach((item, i) => {
+    drawIconTile(item, lx, ly + i * lGap, lSize);
+  });
+  hitboxes.leftStack = {
+    x: lx - 65,
+    y: ly - 55,
+    w: 130,
+    h: Math.max(120, state.leftIcons.length * lGap)
+  };
+
+  // 4. Right Stack (Categorized 4-column rows)
+  const rSize = 90;
+  const colGap = 118;
+  const rx = state.pos.rightStack.x;
+  let curY = state.pos.rightStack.y;
+  const startY = curY;
+
+  state.rightCats.forEach(cat => {
+    // Category Title
+    ctx.save();
+    ctx.font = "800 32px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 10;
+    ctx.fillText(cat.title, rx, curY);
+    ctx.restore();
+
+    curY += 64;
+    const cols = 4;
+    const rows = Math.ceil(cat.icons.length / cols);
+    for (let r = 0; r < rows; r++) {
+      const rowItems = cat.icons.slice(r * cols, r * cols + cols);
+      const totalW = (rowItems.length - 1) * colGap;
+      rowItems.forEach((item, c) => {
+        const ix = rx - totalW / 2 + c * colGap;
+        drawIconTile(item, ix, curY, rSize);
+      });
+      curY += 132;
+    }
+    curY += 32;
+  });
+
+  hitboxes.rightStack = {
+    x: rx - 250,
+    y: startY - 40,
+    w: 500,
+    h: Math.max(200, curY - startY + 40)
+  };
+
+  // 5. Handle / Watermark
+  if (state.handle.trim()) {
+    ctx.save();
+    ctx.font = "700 28px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.65)" : "rgba(15,23,42,0.65)";
+    ctx.fillText(state.handle.trim(), 540, 1875);
+    ctx.restore();
+  }
+}
+
+function drawIconTile(item, cx, cy, size) {
+  const info = getIconInfo(item);
+  const img = getImage(item);
+  const half = size / 2;
+
+  ctx.save();
+  // Drop shadow behind icon
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+
+  // Rounded clip
+  const r = 20;
+  ctx.beginPath();
+  ctx.roundRect(cx - half, cy - half, size, size, r);
+  ctx.fillStyle = "#1e293b";
+  ctx.fill();
+  ctx.clip();
+
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, cx - half, cy - half, size, size);
+  }
+  ctx.restore();
+
+  // Crisp subtle border
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(cx - half, cy - half, size, size, r);
+  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // App Label
+  ctx.font = "700 21px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,0.95)";
+  ctx.shadowBlur = 8;
+  ctx.fillText(info.name, cx, cy + half + 26);
+  ctx.restore();
+}
+
+// --- Drag Interaction ---
+let dragging = null;
+let dragOffset = { x: 0, y: 0 };
+
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * (1080 / rect.width),
+    y: (clientY - rect.top) * (1920 / rect.height)
+  };
+}
+
+function startDrag(e) {
+  const pt = getCanvasCoords(e);
+  for (const key of ["leftYear", "rightYear", "leftStack", "rightStack"]) {
+    const b = hitboxes[key];
+    if (b && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
+      dragging = key;
+      dragOffset.x = pt.x - state.pos[key].x;
+      dragOffset.y = pt.y - state.pos[key].y;
+      e.preventDefault();
+      return;
+    }
+  }
+}
+
+function moveDrag(e) {
+  if (!dragging) return;
+  const pt = getCanvasCoords(e);
+  state.pos[dragging].x = pt.x - dragOffset.x;
+  state.pos[dragging].y = pt.y - dragOffset.y;
+  render();
+  e.preventDefault();
+}
+
+function endDrag() { dragging = null; }
+
+canvas.addEventListener("mousedown", startDrag);
+window.addEventListener("mousemove", moveDrag);
+window.addEventListener("mouseup", endDrag);
+canvas.addEventListener("touchstart", startDrag, { passive: false });
+window.addEventListener("touchmove", moveDrag, { passive: false });
+window.addEventListener("touchend", endDrag);
+
+// --- Sidebar UI Sync ---
+function syncUI() {
+  // Left icons
+  const lDiv = document.getElementById("leftIconsList");
+  lDiv.innerHTML = "";
+  state.leftIcons.forEach((item, idx) => {
+    const info = getIconInfo(item);
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.innerHTML = `<span>${info.name}</span><button onclick="removeLeftIcon(${idx})">×</button>`;
+    lDiv.appendChild(chip);
+  });
+
+  // Right categories
+  const rDiv = document.getElementById("rightCatsList");
+  rDiv.innerHTML = "";
+  state.rightCats.forEach((cat, cIdx) => {
+    const box = document.createElement("div");
+    box.className = "cat-box";
+    box.innerHTML = `
+      <div class="cat-head">
+        <input type="text" value="${cat.title}" oninput="updateCatTitle(${cIdx}, this.value)" />
+        <button class="btn-secondary" onclick="openIconModal(${cIdx})">+ Icon</button>
+        <button class="btn-danger" onclick="removeCategory(${cIdx})">×</button>
+      </div>
+      <div class="chip-list">
+        ${cat.icons.map((item, iIdx) => {
+          const info = getIconInfo(item);
+          return `<div class="chip"><span>${info.name}</span><button onclick="removeRightIcon(${cIdx}, ${iIdx})">×</button></div>`;
+        }).join("")}
+      </div>
+    `;
+    rDiv.appendChild(box);
+  });
+}
+
+function removeLeftIcon(idx) { state.leftIcons.splice(idx, 1); syncUI(); render(); }
+function removeRightIcon(cIdx, iIdx) { state.rightCats[cIdx].icons.splice(iIdx, 1); syncUI(); render(); }
+function updateCatTitle(cIdx, val) { state.rightCats[cIdx].title = val; render(); }
+function addCategory() { state.rightCats.push({ title: "New Category", icons: ["github"] }); syncUI(); render(); }
+function removeCategory(cIdx) { state.rightCats.splice(cIdx, 1); syncUI(); render(); }
+
+// --- Modal Logic ---
+function openIconModal(target) {
+  modalTarget = target;
+  const grid = document.getElementById("modalIconGrid");
+  grid.innerHTML = "";
+  Object.keys(ICONS).forEach(key => {
+    const div = document.createElement("div");
+    div.className = "icon-pick";
+    div.innerHTML = `<img src="${ICONS[key].src}" /><span>${ICONS[key].name}</span>`;
+    div.onclick = () => { addIconToTarget(key); closeIconModal(); };
+    grid.appendChild(div);
+  });
+  document.getElementById("iconModal").classList.add("open");
+}
+
+function closeIconModal() {
+  document.getElementById("iconModal").classList.remove("open");
+}
+
+function addIconToTarget(item) {
+  if (modalTarget === "left") state.leftIcons.push(item);
+  else state.rightCats[modalTarget].icons.push(item);
+  syncUI();
+  render();
+}
+
+document.getElementById("customIconFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const name = document.getElementById("customIconName").value.trim() || file.name.replace(/\.[^.]+$/, "");
+    addIconToTarget({ name, src: ev.target.result });
+    document.getElementById("customIconName").value = "";
+    e.target.value = "";
+    closeIconModal();
+  };
+  reader.readAsDataURL(file);
+});
+
+// --- Background Upload ---
+document.getElementById("bgUpload").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      customBgImg = img;
+      document.getElementById("clearBgBtn").style.display = "block";
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function clearCustomBg() {
+  customBgImg = null;
+  document.getElementById("bgUpload").value = "";
+  document.getElementById("clearBgBtn").style.display = "none";
+  render();
+}
+
+// --- Input Bindings ---
+document.getElementById("presetSelect").addEventListener("change", (e) => loadPreset(e.target.value));
+document.getElementById("bgStyle").addEventListener("change", (e) => { state.bgStyle = e.target.value; render(); });
+document.getElementById("leftYear").addEventListener("input", (e) => { state.leftYear = e.target.value; render(); });
+document.getElementById("rightYear").addEventListener("input", (e) => { state.rightYear = e.target.value; render(); });
+document.getElementById("handleText").addEventListener("input", (e) => { state.handle = e.target.value; render(); });
+
+// --- Export HD PNG ---
+function downloadPNG() {
+  const link = document.createElement("a");
+  link.download = `evostack-${state.leftYear}-vs-${state.rightYear}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+// Init
+loadPreset("windows");
+</script>
+</body>
+</html>
