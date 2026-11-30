@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>EvoStack Studio — Windows & Tech Evolution Maker</title>
+<title>EvoStack Studio — Image & 10s Video Maker</title>
 <style>
   :root {
     --bg: #0d0f14;
@@ -14,14 +14,14 @@
     --muted: #94a3b8;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
+    --green: #10b981;
     --danger: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
 
-  /* Sidebar */
   .sidebar {
-    width: 380px;
+    width: 390px;
     background: var(--panel);
     border-right: 1px solid var(--border);
     display: flex;
@@ -29,22 +29,22 @@
     height: 100vh;
   }
   .header {
-    padding: 16px 18px;
+    padding: 15px 18px;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+  .header h1 { font-size: 16px; font-weight: 700; }
   .header span { font-size: 11px; background: #1e293b; color: #60a5fa; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
 
   .controls {
     flex: 1;
     overflow-y: auto;
-    padding: 16px 18px;
+    padding: 14px 18px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
   .section {
     background: var(--panel-2);
@@ -56,7 +56,7 @@
     gap: 10px;
   }
   .section-title {
-    font-size: 12px;
+    font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     color: var(--muted);
@@ -89,10 +89,13 @@
     font-weight: 600;
     transition: 0.15s;
   }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-green { background: var(--green); color: #052e16; font-weight: 700; }
+  .btn-green:hover:not(:disabled) { background: #059669; color: #fff; }
   .btn-secondary { background: #263045; color: var(--text); }
-  .btn-secondary:hover { background: #32405c; }
+  .btn-secondary:hover:not(:disabled) { background: #32405c; }
   .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; padding: 4px 8px; }
   .btn-danger:hover { background: rgba(239,68,68,0.3); }
 
@@ -107,12 +110,7 @@
     align-items: center;
     gap: 6px;
   }
-  .chip button {
-    background: transparent;
-    color: var(--muted);
-    padding: 0 2px;
-    font-size: 13px;
-  }
+  .chip button { background: transparent; color: var(--muted); padding: 0 2px; font-size: 13px; }
   .chip button:hover { color: var(--danger); }
 
   .cat-box {
@@ -126,15 +124,40 @@
   }
   .cat-head { display: flex; gap: 6px; align-items: center; }
 
+  .progress-wrap {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #34d399;
+    text-align: center;
+  }
+  .progress-bar {
+    height: 5px;
+    background: #1e293b;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    transition: width 0.1s linear;
+  }
+
   .footer-actions {
-    padding: 14px 18px;
+    padding: 12px 18px;
     border-top: 1px solid var(--border);
     display: flex;
+    flex-direction: column;
     gap: 8px;
   }
-  .footer-actions button { flex: 1; padding: 11px; font-size: 13px; }
+  .footer-row { display: flex; gap: 8px; }
+  .footer-row button { flex: 1; padding: 10px; font-size: 12.5px; }
 
-  /* Preview Stage */
   .stage {
     flex: 1;
     display: flex;
@@ -166,7 +189,6 @@
   }
   canvas:active { cursor: grabbing; }
 
-  /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.7);
     display: none; align-items: center; justify-content: center; z-index: 50;
@@ -198,7 +220,7 @@
   </div>
 
   <div class="controls">
-    <!-- Preset & Theme -->
+    <!-- 1. Template & Background -->
     <div class="section">
       <div class="section-title">1. Template & Background</div>
       <div>
@@ -213,8 +235,8 @@
         <div>
           <label>Background Style</label>
           <select id="bgStyle">
-            <option value="light">Classic Silhouette (Light)</option>
             <option value="dark">Dark Cyber Glow</option>
+            <option value="light">Classic Silhouette (Light)</option>
           </select>
         </div>
         <div>
@@ -226,9 +248,35 @@
       <button id="clearBgBtn" class="btn-danger" style="display:none;" onclick="clearCustomBg()">Remove Custom Background</button>
     </div>
 
-    <!-- Years & Handle -->
+    <!-- 2. 10s Music & Video Settings -->
     <div class="section">
-      <div class="section-title">2. Labels & Watermark</div>
+      <div class="section-title">2. 10s Non-Copyright Sound & Video</div>
+      <div>
+        <label>10-Second Music Track</label>
+        <select id="musicSelect">
+          <option value="dark_pulse">Dark Cinematic Pulse (10s Built-in)</option>
+          <option value="cyber_pad">Cyber Ambient Pad (10s Built-in)</option>
+          <option value="tech_arp">Chill Tech Arp (10s Built-in)</option>
+          <option value="custom" id="customAudioOpt" disabled>Custom Uploaded Audio (Upload below)</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn-secondary" id="previewAudioBtn" onclick="toggleAudioPreview()">▶ Preview 10s Sound</button>
+        <button class="btn-secondary" onclick="document.getElementById('audioUpload').click()">Upload MP3/WAV</button>
+        <input type="file" id="audioUpload" accept="audio/*" hidden />
+      </div>
+      <div>
+        <label>Video Motion Style</label>
+        <select id="motionStyle">
+          <option value="reveal">Smooth Icon Reveal + Music (10s)</option>
+          <option value="static">Static Image + Music (10s)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 3. Labels & Optional Watermark -->
+    <div class="section">
+      <div class="section-title">3. Titles (No Watermark by Default)</div>
       <div class="row">
         <div>
           <label>Left Title</label>
@@ -240,24 +288,24 @@
         </div>
       </div>
       <div>
-        <label>Bottom Handle (optional)</label>
-        <input type="text" id="handleText" placeholder="@your_tech_handle" value="@tech_stack" />
+        <label>Optional Handle (Leave blank for no watermark)</label>
+        <input type="text" id="handleText" placeholder="Blank = Zero Watermark" value="" />
       </div>
     </div>
 
-    <!-- Left Stack -->
+    <!-- 4. Left Stack -->
     <div class="section">
       <div class="section-title">
-        <span>3. Left Stack ("Then")</span>
+        <span>4. Left Stack ("Then")</span>
         <button class="btn-secondary" onclick="openIconModal('left')">+ Add Icon</button>
       </div>
       <div id="leftIconsList" class="chip-list"></div>
     </div>
 
-    <!-- Right Categories -->
+    <!-- 5. Right Categories -->
     <div class="section">
       <div class="section-title">
-        <span>4. Right Categories ("Now")</span>
+        <span>5. Right Categories ("Now")</span>
         <button class="btn-secondary" onclick="addCategory()">+ Category</button>
       </div>
       <div id="rightCatsList" style="display:flex; flex-direction:column; gap:8px;"></div>
@@ -265,13 +313,20 @@
   </div>
 
   <div class="footer-actions">
-    <button class="btn-secondary" onclick="resetPositions()">Reset Layout</button>
-    <button class="btn-primary" onclick="downloadPNG()">Download HD PNG</button>
+    <div class="progress-wrap" id="recProgressWrap">
+      <span id="recStatusText">Recording 10s HD Video... 0.0s / 10.0s</span>
+      <div class="progress-bar"><div class="progress-fill" id="recProgressFill"></div></div>
+    </div>
+    <div class="footer-row">
+      <button class="btn-secondary" onclick="resetPositions()">Reset Layout</button>
+      <button class="btn-primary" id="btnPng" onclick="downloadPNG()">Download PNG</button>
+    </div>
+    <button class="btn-green" id="btnVideo" style="padding:11px; font-size:13px;" onclick="export10sVideo()">🎬 Download 10s Video (With Music)</button>
   </div>
 </aside>
 
 <main class="stage">
-  <div class="hint">Tip: Drag "2010", "2026", ya icon grids ko directly canvas par move karein</div>
+  <div class="hint">Tip: Drag titles ya icon grids ko directly canvas par move karein</div>
   <canvas id="canvas" width="1080" height="1920"></canvas>
 </main>
 
@@ -284,7 +339,7 @@
     </div>
     <div class="modal-body">
       <div class="row">
-        <input type="text" id="customIconName" placeholder="Custom App Name (e.g. Winamp)" />
+        <input type="text" id="customIconName" placeholder="Custom App Name" />
         <button class="btn-primary" onclick="document.getElementById('customIconFile').click()">Upload PNG</button>
         <input type="file" id="customIconFile" accept="image/*" hidden />
       </div>
@@ -295,8 +350,8 @@
 </div>
 
 <script>
-// --- Built-in Crisp SVG Icon Library ---
-function makeSvg(bg, content, textColor = "#fff") {
+// --- Built-in Crisp SVG Icons ---
+function makeSvg(bg, content) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
     <rect width="100" height="100" rx="22" fill="${bg}"/>
     ${content}
@@ -305,7 +360,6 @@ function makeSvg(bg, content, textColor = "#fff") {
 }
 
 const ICONS = {
-  // 2010 Windows / PC Classics
   win7: { name: "Windows 7", src: makeSvg("#0b5394", `<rect x="18" y="18" width="29" height="29" rx="3" fill="#f25022"/><rect x="53" y="18" width="29" height="29" rx="3" fill="#7fba00"/><rect x="18" y="53" width="29" height="29" rx="3" fill="#00a4ef"/><rect x="53" y="53" width="29" height="29" rx="3" fill="#ffb900"/>`) },
   winrar: { name: "WinRAR", src: makeSvg("#1e1b4b", `<rect x="20" y="18" width="60" height="18" rx="4" fill="#9333ea"/><rect x="20" y="41" width="60" height="18" rx="4" fill="#2563eb"/><rect x="20" y="64" width="60" height="18" rx="4" fill="#16a34a"/><rect x="44" y="14" width="12" height="72" fill="#facc15"/>`) },
   vlc: { name: "VLC Player", src: makeSvg("#18181b", `<polygon points="50,15 78,82 22,82" fill="#f97316"/><polygon points="41,38 59,38 64,52 36,52" fill="#fff"/><polygon points="32,64 68,64 73,76 27,76" fill="#fff"/><rect x="16" y="78" width="68" height="8" rx="4" fill="#ea580c"/>`) },
@@ -317,8 +371,6 @@ const ICONS = {
   xampp: { name: "XAMPP", src: makeSvg("#fb7a24", `<text x="50" y="64" text-anchor="middle" fill="#fff" font-size="38" font-family="Arial" font-weight="900">X</text><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="5"/>`) },
   jquery: { name: "jQuery", src: makeSvg("#0769ad", `<text x="50" y="62" text-anchor="middle" fill="#fff" font-size="34" font-family="Arial" font-weight="bold">jQ</text>`) },
   photoshop: { name: "Photoshop", src: makeSvg("#001e36", `<text x="50" y="66" text-anchor="middle" fill="#31a8ff" font-size="44" font-family="Arial" font-weight="bold">Ps</text>`) },
-
-  // 2026 Modern PC / Dev / AI
   win11: { name: "Windows 11", src: makeSvg("#0f172a", `<rect x="20" y="20" width="27" height="27" rx="3" fill="#38bdf8"/><rect x="53" y="20" width="27" height="27" rx="3" fill="#38bdf8"/><rect x="20" y="53" width="27" height="27" rx="3" fill="#0284c7"/><rect x="53" y="53" width="27" height="27" rx="3" fill="#0284c7"/>`) },
   linux: { name: "Linux", src: makeSvg("#18181b", `<circle cx="50" cy="36" r="16" fill="#fff"/><ellipse cx="50" cy="64" rx="22" ry="20" fill="#fff"/><circle cx="44" cy="33" r="3" fill="#000"/><circle cx="56" cy="33" r="3" fill="#000"/><polygon points="44,40 56,40 50,48" fill="#f59e0b"/>`) },
   terminal: { name: "Terminal", src: makeSvg("#111827", `<polyline points="24,34 44,50 24,66" fill="none" stroke="#22c55e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="50" y1="66" x2="76" y2="66" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`) },
@@ -341,7 +393,6 @@ const ICONS = {
   photopea: { name: "Photopea", src: makeSvg("#18a497", `<text x="50" y="65" text-anchor="middle" fill="#fff" font-size="42" font-family="Arial" font-weight="bold">Pea</text>`) }
 };
 
-// --- Presets ---
 const PRESETS = {
   windows: {
     leftYear: "2010",
@@ -375,13 +426,11 @@ const PRESETS = {
   }
 };
 
-// --- App State ---
 let state = {
-  bgStyle: "light",
-  customBg: null,
+  bgStyle: "dark",
   leftYear: "2010",
   rightYear: "2026",
-  handle: "@tech_stack",
+  handle: "", // Blank by default = Zero watermark
   leftIcons: [],
   rightCats: [],
   pos: {
@@ -394,7 +443,8 @@ let state = {
 
 const imgCache = {};
 let customBgImg = null;
-let modalTarget = null; // 'left' or category index
+let modalTarget = null;
+let animProgress = 1; // 1 = full visible
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -438,14 +488,12 @@ function resetPositions() {
   render();
 }
 
-// --- Built-in Silhouette Vector Art ---
 function drawSilhouettes() {
   const isDark = state.bgStyle === "dark";
   ctx.fillStyle = isDark ? "#0b0e14" : "#f8fafc";
   ctx.fillRect(0, 0, 1080, 1920);
 
   if (customBgImg && customBgImg.complete) {
-    // Cover fit
     const scale = Math.max(1080 / customBgImg.width, 1920 / customBgImg.height);
     const w = customBgImg.width * scale;
     const h = customBgImg.height * scale;
@@ -453,7 +501,6 @@ function drawSilhouettes() {
     return;
   }
 
-  // Subtle ambient glow
   if (isDark) {
     const g = ctx.createRadialGradient(740, 1100, 60, 740, 1100, 620);
     g.addColorStop(0, "rgba(59,130,246,0.28)");
@@ -465,16 +512,14 @@ function drawSilhouettes() {
   const silColor = isDark ? "#171c28" : "#0f1115";
   const silStroke = isDark ? "#2d3748" : "transparent";
 
-  // Left smaller silhouette (child / beginner looking up)
+  // Left silhouette
   ctx.save();
   ctx.fillStyle = silColor;
   ctx.strokeStyle = silStroke;
   ctx.lineWidth = 3;
-  // Head
   ctx.beginPath();
   ctx.arc(165, 865, 62, 0, Math.PI * 2);
   ctx.fill(); ctx.stroke();
-  // Body/cloak
   ctx.beginPath();
   ctx.moveTo(115, 935);
   ctx.quadraticCurveTo(165, 915, 215, 945);
@@ -484,16 +529,14 @@ function drawSilhouettes() {
   ctx.fill(); ctx.stroke();
   ctx.restore();
 
-  // Right tall silhouette (adult / master)
+  // Right silhouette
   ctx.save();
   ctx.fillStyle = silColor;
   ctx.strokeStyle = silStroke;
   ctx.lineWidth = 3;
-  // Head
   ctx.beginPath();
   ctx.arc(690, 325, 92, 0, Math.PI * 2);
   ctx.fill(); ctx.stroke();
-  // Flowing robe / cape
   ctx.beginPath();
   ctx.moveTo(570, 440);
   ctx.quadraticCurveTo(720, 395, 885, 465);
@@ -503,7 +546,6 @@ function drawSilhouettes() {
   ctx.closePath();
   ctx.fill(); ctx.stroke();
 
-  // Subtle accent blade / light line (like reference)
   const grad = ctx.createLinearGradient(830, 1050, 620, 1620);
   grad.addColorStop(0, isDark ? "rgba(56,189,248,0.85)" : "rgba(239,68,68,0.85)");
   grad.addColorStop(1, isDark ? "rgba(56,189,248,0.2)" : "rgba(239,68,68,0.2)");
@@ -519,7 +561,6 @@ function drawSilhouettes() {
   ctx.restore();
 }
 
-// --- Hitboxes for Dragging ---
 let hitboxes = {};
 
 function render() {
@@ -547,13 +588,16 @@ function render() {
   hitboxes.rightYear = { x: state.pos.rightYear.x - 140, y: state.pos.rightYear.y - 85, w: 280, h: 105 };
   ctx.restore();
 
-  // 3. Left Stack (Vertical column of icons)
+  let itemIdx = 0;
+
+  // 3. Left Stack
   const lSize = 86;
   const lGap = 116;
   const lx = state.pos.leftStack.x;
   const ly = state.pos.leftStack.y;
   state.leftIcons.forEach((item, i) => {
-    drawIconTile(item, lx, ly + i * lGap, lSize);
+    const alpha = getRevealAlpha(itemIdx++);
+    drawIconTile(item, lx, ly + i * lGap, lSize, alpha);
   });
   hitboxes.leftStack = {
     x: lx - 65,
@@ -562,7 +606,7 @@ function render() {
     h: Math.max(120, state.leftIcons.length * lGap)
   };
 
-  // 4. Right Stack (Categorized 4-column rows)
+  // 4. Right Stack
   const rSize = 90;
   const colGap = 118;
   const rx = state.pos.rightStack.x;
@@ -570,7 +614,6 @@ function render() {
   const startY = curY;
 
   state.rightCats.forEach(cat => {
-    // Category Title
     ctx.save();
     ctx.font = "800 32px system-ui, sans-serif";
     ctx.textAlign = "center";
@@ -588,7 +631,8 @@ function render() {
       const totalW = (rowItems.length - 1) * colGap;
       rowItems.forEach((item, c) => {
         const ix = rx - totalW / 2 + c * colGap;
-        drawIconTile(item, ix, curY, rSize);
+        const alpha = getRevealAlpha(itemIdx++);
+        drawIconTile(item, ix, curY, rSize, alpha);
       });
       curY += 132;
     }
@@ -602,7 +646,7 @@ function render() {
     h: Math.max(200, curY - startY + 40)
   };
 
-  // 5. Handle / Watermark
+  // 5. Optional Handle (Blank = No watermark)
   if (state.handle.trim()) {
     ctx.save();
     ctx.font = "700 28px system-ui, sans-serif";
@@ -613,39 +657,47 @@ function render() {
   }
 }
 
-function drawIconTile(item, cx, cy, size) {
+function getRevealAlpha(index) {
+  if (animProgress >= 1) return 1;
+  const start = index * 0.035;
+  const local = (animProgress - start) / 0.22;
+  return Math.max(0, Math.min(1, local));
+}
+
+function drawIconTile(item, cx, cy, size, alpha = 1) {
+  if (alpha <= 0.01) return;
   const info = getIconInfo(item);
   const img = getImage(item);
-  const half = size / 2;
+  const scale = 0.82 + 0.18 * alpha;
+  const s = size * scale;
+  const half = s / 2;
 
   ctx.save();
-  // Drop shadow behind icon
+  ctx.globalAlpha = alpha;
   ctx.shadowColor = "rgba(0,0,0,0.6)";
   ctx.shadowBlur = 16;
   ctx.shadowOffsetY = 6;
 
-  // Rounded clip
-  const r = 20;
+  const r = 20 * scale;
   ctx.beginPath();
-  ctx.roundRect(cx - half, cy - half, size, size, r);
+  ctx.roundRect(cx - half, cy - half, s, s, r);
   ctx.fillStyle = "#1e293b";
   ctx.fill();
   ctx.clip();
 
   if (img && img.complete && img.naturalWidth > 0) {
-    ctx.drawImage(img, cx - half, cy - half, size, size);
+    ctx.drawImage(img, cx - half, cy - half, s, s);
   }
   ctx.restore();
 
-  // Crisp subtle border
   ctx.save();
+  ctx.globalAlpha = alpha;
   ctx.beginPath();
-  ctx.roundRect(cx - half, cy - half, size, size, r);
+  ctx.roundRect(cx - half, cy - half, s, s, r);
   ctx.strokeStyle = "rgba(255,255,255,0.22)";
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // App Label
   ctx.font = "700 21px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
@@ -653,6 +705,219 @@ function drawIconTile(item, cx, cy, size) {
   ctx.shadowBlur = 8;
   ctx.fillText(info.name, cx, cy + half + 26);
   ctx.restore();
+}
+
+// --- Web Audio API: 10s Royalty-Free Music Engine ---
+let audioCtx = null;
+let customAudioBuffer = null;
+let previewNodes = [];
+let previewTimer = null;
+let isPreviewing = false;
+
+function stopPreviewAudio() {
+  previewNodes.forEach(n => { try { n.stop(); } catch (e) {} });
+  previewNodes = [];
+  if (previewTimer) clearTimeout(previewTimer);
+  isPreviewing = false;
+  document.getElementById("previewAudioBtn").textContent = "▶ Preview 10s Sound";
+}
+
+function toggleAudioPreview() {
+  if (isPreviewing) {
+    stopPreviewAudio();
+    return;
+  }
+  isPreviewing = true;
+  document.getElementById("previewAudioBtn").textContent = "⏹ Stop Sound";
+  startMusicEngine(10, null);
+  previewTimer = setTimeout(() => stopPreviewAudio(), 10000);
+}
+
+function startMusicEngine(durationSec, streamDest) {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  const now = audioCtx.currentTime;
+  const master = audioCtx.createGain();
+  master.gain.setValueAtTime(0.001, now);
+  master.gain.linearRampToValueAtTime(0.35, now + 0.4);
+  master.gain.setValueAtTime(0.35, now + durationSec - 0.8);
+  master.gain.linearRampToValueAtTime(0.0001, now + durationSec);
+
+  master.connect(audioCtx.destination);
+  if (streamDest) master.connect(streamDest);
+
+  const track = document.getElementById("musicSelect").value;
+  const nodes = [];
+
+  if (track === "custom" && customAudioBuffer) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = customAudioBuffer;
+    src.loop = true;
+    src.connect(master);
+    src.start(now);
+    src.stop(now + durationSec);
+    nodes.push(src);
+    previewNodes = nodes;
+    return;
+  }
+
+  // Chord progression: Dm -> Bb -> F -> C (2.5s per bar = 10s total)
+  const chords = [
+    { bass: 73.42, notes: [146.83, 174.61, 220.00, 293.66] }, // Dm
+    { bass: 58.27, notes: [116.54, 146.83, 174.61, 233.08] }, // Bb
+    { bass: 87.31, notes: [174.61, 220.00, 261.63, 349.23] }, // F
+    { bass: 65.41, notes: [130.81, 164.81, 196.00, 261.63] }  // C
+  ];
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(track === "dark_pulse" ? 520 : 880, now);
+  filter.connect(master);
+
+  chords.forEach((ch, barIdx) => {
+    const t0 = now + barIdx * 2.5;
+    const t1 = t0 + 2.5;
+
+    // Warm Bass
+    const bassOsc = audioCtx.createOscillator();
+    const bassGain = audioCtx.createGain();
+    bassOsc.type = track === "dark_pulse" ? "sawtooth" : "triangle";
+    bassOsc.frequency.setValueAtTime(ch.bass, t0);
+    bassGain.gain.setValueAtTime(0.001, t0);
+    bassGain.gain.linearRampToValueAtTime(0.45, t0 + 0.15);
+    bassGain.gain.exponentialRampToValueAtTime(0.18, t1);
+    bassOsc.connect(bassGain);
+    bassGain.connect(filter);
+    bassOsc.start(t0);
+    bassOsc.stop(t1);
+    nodes.push(bassOsc);
+
+    // Pad / Arp Notes
+    ch.notes.forEach((freq, nIdx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = track === "tech_arp" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+
+      if (track === "tech_arp") {
+        const noteStart = t0 + nIdx * 0.55;
+        g.gain.setValueAtTime(0.001, noteStart);
+        g.gain.linearRampToValueAtTime(0.24, noteStart + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, noteStart + 0.85);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(noteStart);
+        osc.stop(noteStart + 0.9);
+      } else {
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.16, t0 + 0.4);
+        g.gain.exponentialRampToValueAtTime(0.02, t1);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(t0);
+        osc.stop(t1);
+      }
+      nodes.push(osc);
+    });
+  });
+
+  previewNodes = nodes;
+}
+
+// Upload custom MP3/WAV
+document.getElementById("audioUpload").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const arrayBuf = await file.arrayBuffer();
+  customAudioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+  const opt = document.getElementById("customAudioOpt");
+  opt.disabled = false;
+  opt.textContent = `Custom: ${file.name.slice(0, 24)}`;
+  document.getElementById("musicSelect").value = "custom";
+});
+
+// --- Export 10s Video with Audio ---
+async function export10sVideo() {
+  stopPreviewAudio();
+  const btnVideo = document.getElementById("btnVideo");
+  const btnPng = document.getElementById("btnPng");
+  const progWrap = document.getElementById("recProgressWrap");
+  const progFill = document.getElementById("recProgressFill");
+  const progText = document.getElementById("recStatusText");
+
+  btnVideo.disabled = true;
+  btnPng.disabled = true;
+  progWrap.style.display = "block";
+
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") await audioCtx.resume();
+
+  const streamDest = audioCtx.createMediaStreamDestination();
+  const canvasStream = canvas.captureStream(30);
+  const combinedStream = new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...streamDest.stream.getAudioTracks()
+  ]);
+
+  let mimeType = "video/webm";
+  let ext = "webm";
+  if (MediaRecorder.isTypeSupported("video/mp4;codecs=avc1,mp4a.40.2")) {
+    mimeType = "video/mp4;codecs=avc1,mp4a.40.2";
+    ext = "mp4";
+  } else if (MediaRecorder.isTypeSupported("video/mp4")) {
+    mimeType = "video/mp4";
+    ext = "mp4";
+  } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")) {
+    mimeType = "video/webm;codecs=vp9,opus";
+    ext = "webm";
+  }
+
+  const recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6000000 });
+  const chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `evostack-10s.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    animProgress = 1;
+    render();
+    btnVideo.disabled = false;
+    btnPng.disabled = false;
+    progWrap.style.display = "none";
+    progFill.style.width = "0%";
+  };
+
+  const duration = 10;
+  const startTime = performance.now();
+  const useReveal = document.getElementById("motionStyle").value === "reveal";
+
+  recorder.start();
+  startMusicEngine(duration, streamDest);
+
+  function frameLoop(now) {
+    const elapsed = (now - startTime) / 1000;
+    const pct = Math.min(100, (elapsed / duration) * 100);
+    progFill.style.width = `${pct}%`;
+    progText.textContent = `Recording 10s Video... ${Math.min(10, elapsed).toFixed(1)}s / 10.0s`;
+
+    animProgress = useReveal ? Math.min(1, elapsed / 2.6) : 1;
+    render();
+
+    if (elapsed < duration) {
+      requestAnimationFrame(frameLoop);
+    } else {
+      recorder.stop();
+    }
+  }
+  requestAnimationFrame(frameLoop);
 }
 
 // --- Drag Interaction ---
@@ -703,7 +968,6 @@ window.addEventListener("touchend", endDrag);
 
 // --- Sidebar UI Sync ---
 function syncUI() {
-  // Left icons
   const lDiv = document.getElementById("leftIconsList");
   lDiv.innerHTML = "";
   state.leftIcons.forEach((item, idx) => {
@@ -714,7 +978,6 @@ function syncUI() {
     lDiv.appendChild(chip);
   });
 
-  // Right categories
   const rDiv = document.getElementById("rightCatsList");
   rDiv.innerHTML = "";
   state.rightCats.forEach((cat, cIdx) => {
@@ -743,7 +1006,6 @@ function updateCatTitle(cIdx, val) { state.rightCats[cIdx].title = val; render()
 function addCategory() { state.rightCats.push({ title: "New Category", icons: ["github"] }); syncUI(); render(); }
 function removeCategory(cIdx) { state.rightCats.splice(cIdx, 1); syncUI(); render(); }
 
-// --- Modal Logic ---
 function openIconModal(target) {
   modalTarget = target;
   const grid = document.getElementById("modalIconGrid");
@@ -758,9 +1020,7 @@ function openIconModal(target) {
   document.getElementById("iconModal").classList.add("open");
 }
 
-function closeIconModal() {
-  document.getElementById("iconModal").classList.remove("open");
-}
+function closeIconModal() { document.getElementById("iconModal").classList.remove("open"); }
 
 function addIconToTarget(item) {
   if (modalTarget === "left") state.leftIcons.push(item);
@@ -783,7 +1043,6 @@ document.getElementById("customIconFile").addEventListener("change", (e) => {
   reader.readAsDataURL(file);
 });
 
-// --- Background Upload ---
 document.getElementById("bgUpload").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -807,22 +1066,21 @@ function clearCustomBg() {
   render();
 }
 
-// --- Input Bindings ---
 document.getElementById("presetSelect").addEventListener("change", (e) => loadPreset(e.target.value));
 document.getElementById("bgStyle").addEventListener("change", (e) => { state.bgStyle = e.target.value; render(); });
 document.getElementById("leftYear").addEventListener("input", (e) => { state.leftYear = e.target.value; render(); });
 document.getElementById("rightYear").addEventListener("input", (e) => { state.rightYear = e.target.value; render(); });
 document.getElementById("handleText").addEventListener("input", (e) => { state.handle = e.target.value; render(); });
 
-// --- Export HD PNG ---
 function downloadPNG() {
+  animProgress = 1;
+  render();
   const link = document.createElement("a");
   link.download = `evostack-${state.leftYear}-vs-${state.rightYear}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
 
-// Init
 loadPreset("windows");
 </script>
 </body>
