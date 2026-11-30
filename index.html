@@ -276,7 +276,7 @@
 
     <!-- 3. Labels & Optional Watermark -->
     <div class="section">
-      <div class="section-title">3. Titles (No Watermark by Default)</div>
+      <div class="section-title">3. Titles & Draggable Watermark</div>
       <div class="row">
         <div>
           <label>Left Title</label>
@@ -288,8 +288,8 @@
         </div>
       </div>
       <div>
-        <label>Optional Handle (Leave blank for no watermark)</label>
-        <input type="text" id="handleText" placeholder="Blank = Zero Watermark" value="" />
+        <label>Optional Handle (Blank = No watermark)</label>
+        <input type="text" id="handleText" placeholder="@your_handle" value="" />
       </div>
     </div>
 
@@ -326,7 +326,7 @@
 </aside>
 
 <main class="stage">
-  <div class="hint">Tip: Drag titles ya icon grids ko directly canvas par move karein</div>
+  <div class="hint">Tip: Titles, icon grids aur watermark badge ko directly canvas par drag karein</div>
   <canvas id="canvas" width="1080" height="1920"></canvas>
 </main>
 
@@ -430,21 +430,22 @@ let state = {
   bgStyle: "dark",
   leftYear: "2010",
   rightYear: "2026",
-  handle: "", // Blank by default = Zero watermark
+  handle: "",
   leftIcons: [],
   rightCats: [],
   pos: {
     leftYear: { x: 155, y: 740 },
     rightYear: { x: 740, y: 185 },
     leftStack: { x: 155, y: 1020 },
-    rightStack: { x: 745, y: 540 }
+    rightStack: { x: 745, y: 540 },
+    handle: { x: 540, y: 1790 }
   }
 };
 
 const imgCache = {};
 let customBgImg = null;
 let modalTarget = null;
-let animProgress = 1; // 1 = full visible
+let animProgress = 1;
 
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -483,7 +484,8 @@ function resetPositions() {
     leftYear: { x: 155, y: 740 },
     rightYear: { x: 740, y: 185 },
     leftStack: { x: 155, y: 1020 },
-    rightStack: { x: 745, y: 540 }
+    rightStack: { x: 745, y: 540 },
+    handle: { x: 540, y: 1790 }
   };
   render();
 }
@@ -646,14 +648,36 @@ function render() {
     h: Math.max(200, curY - startY + 40)
   };
 
-  // 5. Optional Handle (Blank = No watermark)
+  // 5. Optional Handle (Safe Zone + Draggable Pill Badge)
+  hitboxes.handle = null;
   if (state.handle.trim()) {
+    const text = state.handle.trim();
     ctx.save();
-    ctx.font = "700 28px system-ui, sans-serif";
+    ctx.font = "800 36px system-ui, sans-serif";
+    const textW = ctx.measureText(text).width;
+    const padX = 28;
+    const pillW = textW + padX * 2;
+    const pillH = 58;
+    const cx = state.pos.handle.x;
+    const cy = state.pos.handle.y;
+    const px = cx - pillW / 2;
+    const py = cy - pillH / 2;
+
+    ctx.fillStyle = isDark ? "rgba(255,255,255,0.16)" : "rgba(15,23,42,0.88)";
+    ctx.strokeStyle = isDark ? "rgba(255,255,255,0.25)" : "rgba(15,23,42,0.15)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(px, py, pillW, pillH, 99);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    ctx.fillStyle = isDark ? "rgba(255,255,255,0.65)" : "rgba(15,23,42,0.65)";
-    ctx.fillText(state.handle.trim(), 540, 1875);
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + 1);
     ctx.restore();
+
+    hitboxes.handle = { x: px, y: py, w: pillW, h: pillH };
   }
 }
 
@@ -762,12 +786,11 @@ function startMusicEngine(durationSec, streamDest) {
     return;
   }
 
-  // Chord progression: Dm -> Bb -> F -> C (2.5s per bar = 10s total)
   const chords = [
-    { bass: 73.42, notes: [146.83, 174.61, 220.00, 293.66] }, // Dm
-    { bass: 58.27, notes: [116.54, 146.83, 174.61, 233.08] }, // Bb
-    { bass: 87.31, notes: [174.61, 220.00, 261.63, 349.23] }, // F
-    { bass: 65.41, notes: [130.81, 164.81, 196.00, 261.63] }  // C
+    { bass: 73.42, notes: [146.83, 174.61, 220.00, 293.66] },
+    { bass: 58.27, notes: [116.54, 146.83, 174.61, 233.08] },
+    { bass: 87.31, notes: [174.61, 220.00, 261.63, 349.23] },
+    { bass: 65.41, notes: [130.81, 164.81, 196.00, 261.63] }
   ];
 
   const filter = audioCtx.createBiquadFilter();
@@ -779,7 +802,6 @@ function startMusicEngine(durationSec, streamDest) {
     const t0 = now + barIdx * 2.5;
     const t1 = t0 + 2.5;
 
-    // Warm Bass
     const bassOsc = audioCtx.createOscillator();
     const bassGain = audioCtx.createGain();
     bassOsc.type = track === "dark_pulse" ? "sawtooth" : "triangle";
@@ -793,7 +815,6 @@ function startMusicEngine(durationSec, streamDest) {
     bassOsc.stop(t1);
     nodes.push(bassOsc);
 
-    // Pad / Arp Notes
     ch.notes.forEach((freq, nIdx) => {
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
@@ -825,7 +846,6 @@ function startMusicEngine(durationSec, streamDest) {
   previewNodes = nodes;
 }
 
-// Upload custom MP3/WAV
 document.getElementById("audioUpload").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -883,7 +903,7 @@ async function export10sVideo() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `evostack-10s.${ext}`;
+    a.download = `evostack-${Date.now()}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
 
@@ -936,7 +956,7 @@ function getCanvasCoords(e) {
 
 function startDrag(e) {
   const pt = getCanvasCoords(e);
-  for (const key of ["leftYear", "rightYear", "leftStack", "rightStack"]) {
+  for (const key of ["handle", "leftYear", "rightYear", "leftStack", "rightStack"]) {
     const b = hitboxes[key];
     if (b && pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h) {
       dragging = key;
@@ -1076,7 +1096,7 @@ function downloadPNG() {
   animProgress = 1;
   render();
   const link = document.createElement("a");
-  link.download = `evostack-${state.leftYear}-vs-${state.rightYear}.png`;
+  link.download = `evostack-${state.leftYear}-vs-${state.rightYear}-${Date.now()}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
